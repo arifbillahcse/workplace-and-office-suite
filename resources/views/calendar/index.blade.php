@@ -62,7 +62,7 @@
                         <a class="btn secondary small" href="{{ route('calendar.events.edit', [$event['calendar_uri'], $event['object_uri']]) }}">Edit</a>
                     @endif
                     @if ($event['writable'])
-                        <form method="POST" action="{{ route('calendar.events.destroy') }}" onsubmit="return confirm({{ Js::from($event['recurring'] ? 'Delete ALL occurrences of this repeating event?' : ($event['is_invitation'] ? 'Remove this event and decline the invitation?' : ($event['attendee_count'] ? 'Delete this event and send a cancellation to everyone invited?' : 'Delete this event?'))) }})">
+                        <form method="POST" action="{{ route('calendar.events.destroy') }}" data-confirm="{{ $event['recurring'] ? 'Delete ALL occurrences of this repeating event?' : ($event['is_invitation'] ? 'Remove this event and decline the invitation?' : ($event['attendee_count'] ? 'Delete this event and send a cancellation to everyone invited?' : 'Delete this event?')) }}">
                             @csrf
                             @method('DELETE')
                             <input type="hidden" name="calendar" value="{{ $event['calendar_uri'] }}">

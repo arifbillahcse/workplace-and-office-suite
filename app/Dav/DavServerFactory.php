@@ -19,6 +19,8 @@ class DavServerFactory
      */
     public function make(?Account $actingAs = null): DAV\Server
     {
+        DAV\Server::$exposeVersion = false;
+
         $pdo = DB::connection()->getPdo();
         $pdo->setAttribute(\PDO::ATTR_ERRMODE, \PDO::ERRMODE_EXCEPTION);
 

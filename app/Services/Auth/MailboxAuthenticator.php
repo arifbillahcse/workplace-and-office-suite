@@ -14,7 +14,7 @@ use Throwable;
 /**
  * The single place where a mailbox login is decided, for both DAV clients and the web interface.
  * Checks domain, account status and rate limits, then the cPanel IMAP server.
- * Passwords are never stored: only a short-lived hash of a successful login is cached.
+ * Passwords are never stored: only a short-lived keyed fingerprint of a successful login is cached.
  */
 class MailboxAuthenticator
 {
@@ -42,15 +42,15 @@ class MailboxAuthenticator
             return null;
         }
 
-        $hash = Cache::get(Account::authCacheKey($email));
+        $cached = Cache::get(Account::authCacheKey($email));
 
-        if ($account && $hash && password_verify($password, $hash)) {
+        if ($account && is_string($cached) && hash_equals($cached, $this->fingerprint($email, $password))) {
             return $account;
         }
 
         $limiterKey = 'davauth-fail:'.$email.'|'.$ip;
 
-        if (RateLimiter::tooManyAttempts($limiterKey, (int) config('groupware.max_failed_logins'))) {
+        if (RateLimiter::tooManyAttempts($limiterKey, (int) config('groupware.max_failed_logins')) || $this->ipIsSpraying($ip)) {
             $this->log($email, $ip, AuthLog::Throttled);
 
             return null;
@@ -66,6 +66,10 @@ class MailboxAuthenticator
         }
 
         if (! $valid) {
+            if (RateLimiter::attempts($limiterKey) === 0) {
+                RateLimiter::hit($this->ipKey($ip), 900);
+            }
+
             RateLimiter::hit($limiterKey, 900);
             $this->log($email, $ip, AuthLog::Failed);
 
@@ -73,7 +77,7 @@ class MailboxAuthenticator
         }
 
         RateLimiter::clear($limiterKey);
-        Cache::put(Account::authCacheKey($email), password_hash($password, PASSWORD_DEFAULT), (int) config('groupware.auth_cache_seconds'));
+        Cache::put(Account::authCacheKey($email), $this->fingerprint($email, $password), (int) config('groupware.auth_cache_seconds'));
 
         $account = $this->provisioner->ensure($email);
         $account->update(['last_login_at' => now(), 'last_login_ip' => $ip]);
@@ -82,9 +86,37 @@ class MailboxAuthenticator
         return $account;
     }
 
+    /**
+     * What is cached after a successful login: an HMAC keyed with APP_KEY, never the password.
+     * Deliberately fast (unlike bcrypt), because every sync request from every device checks it;
+     * without APP_KEY a leaked cache entry cannot be used to guess the password.
+     */
+    private function fingerprint(string $email, string $password): string
+    {
+        return hash_hmac('sha256', $email."\0".$password, (string) config('app.key'));
+    }
+
     public function isThrottled(string $email, ?string $ip): bool
     {
-        return RateLimiter::tooManyAttempts('davauth-fail:'.strtolower(trim($email)).'|'.$ip, (int) config('groupware.max_failed_logins'));
+        return RateLimiter::tooManyAttempts('davauth-fail:'.strtolower(trim($email)).'|'.$ip, (int) config('groupware.max_failed_logins'))
+            || $this->ipIsSpraying($ip);
+    }
+
+    /**
+     * Password spraying: too many *different* mailboxes failing from one IP.
+     * Counting distinct mailboxes (not attempts) keeps a phone with an old saved
+     * password from locking out a whole office that shares one IP address.
+     */
+    private function ipIsSpraying(?string $ip): bool
+    {
+        $limit = (int) config('groupware.max_failed_mailboxes_per_ip');
+
+        return $limit > 0 && RateLimiter::tooManyAttempts($this->ipKey($ip), $limit);
+    }
+
+    private function ipKey(?string $ip): string
+    {
+        return 'davauth-ip:'.$ip;
     }
 
     private function domainAllowed(string $email): bool

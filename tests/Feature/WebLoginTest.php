@@ -58,4 +58,13 @@ class WebLoginTest extends TestCase
         $this->actingAs(Account::factory()->create())->post(route('logout'))->assertRedirect(route('login'));
         $this->assertGuest();
     }
+
+    public function test_pages_send_security_headers(): void
+    {
+        $response = $this->get(route('login'));
+
+        $this->assertStringContainsString("script-src 'self'", $response->headers->get('Content-Security-Policy'));
+        $this->assertStringContainsString("frame-ancestors 'none'", $response->headers->get('Content-Security-Policy'));
+        $response->assertHeader('X-Frame-Options', 'DENY')->assertHeader('X-Content-Type-Options', 'nosniff');
+    }
 }

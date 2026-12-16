@@ -89,4 +89,11 @@ class DavSyncTest extends TestCase
         $this->get('/.well-known/caldav')->assertRedirect('/dav/');
         $this->get('/.well-known/carddav')->assertRedirect('/dav/');
     }
+
+    public function test_server_version_is_not_disclosed(): void
+    {
+        $response = $this->dav('PROPFIND', '/dav/', self::USER, self::PASS, headers: ['Depth' => '0']);
+
+        $this->assertFalse($response->headers->has('X-Sabre-Version'));
+    }
 }

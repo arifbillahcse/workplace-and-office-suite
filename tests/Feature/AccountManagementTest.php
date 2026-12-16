@@ -120,4 +120,27 @@ class AccountManagementTest extends TestCase
 
         $this->assertDatabaseCount('auth_logs', 1);
     }
+
+    public function test_password_spraying_from_one_ip_is_blocked(): void
+    {
+        config(['groupware.max_failed_mailboxes_per_ip' => 3]);
+
+        foreach (['a', 'b', 'c'] as $name) {
+            $this->login('guess', "{$name}@company.test")->assertStatus(401);
+        }
+
+        $this->login()->assertStatus(401);
+        $this->assertSame(3, $this->imap->calls, 'The 4th mailbox is refused without asking IMAP');
+    }
+
+    public function test_one_stale_device_does_not_block_its_office_ip(): void
+    {
+        config(['groupware.max_failed_mailboxes_per_ip' => 3, 'groupware.max_failed_logins' => 100]);
+
+        foreach (range(1, 10) as $attempt) {
+            $this->login('old-password', 'bob@company.test')->assertStatus(401);
+        }
+
+        $this->login()->assertStatus(207);
+    }
 }

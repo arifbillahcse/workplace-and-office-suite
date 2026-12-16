@@ -15,7 +15,7 @@ password. Mail itself stays on cPanel and is never touched by this app.
 | 2 | Shared company address book and shared calendars | Built ([docs/PHASE-2.md](docs/PHASE-2.md)) |
 | 3 | Web interface and admin panel | Built ([docs/PHASE-3.md](docs/PHASE-3.md)) |
 | 4 | Invitations, reminders, import/export | Built ([docs/PHASE-4.md](docs/PHASE-4.md)) |
-| 5 | Hardening, load test, backups, rollout | Planned |
+| 5 | Hardening, load test, backups, rollout | Built ([docs/PHASE-5.md](docs/PHASE-5.md)) |
 
 ## Requirements
 

@@ -40,6 +40,16 @@ return [
     // Name of the shared company address book in users' apps.
     'directory_name' => env('GROUPWARE_DIRECTORY_NAME', 'Company Directory'),
 
+    // Different mailboxes that may fail to log in from one IP within 15 minutes
+    // before that IP is blocked (password spraying). 0 = off.
+    'max_failed_mailboxes_per_ip' => env('GROUPWARE_MAX_FAILED_MAILBOXES_PER_IP', 30),
+
+    'backup' => [
+        // Keep this on a different disk, or sync it off-site (see docs/PHASE-5.md).
+        'path' => env('GROUPWARE_BACKUP_PATH', storage_path('backups')),
+        'keep_days' => env('GROUPWARE_BACKUP_KEEP_DAYS', 14),
+    ],
+
     // Days to keep the login audit log.
     'auth_log_days' => env('GROUPWARE_AUTH_LOG_DAYS', 90),
 ];
