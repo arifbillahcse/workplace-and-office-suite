@@ -2,8 +2,10 @@
 
 namespace App\Providers;
 
+use App\Models\Account;
 use App\Services\Directory\DirectorySync;
 use App\Services\Imap\ImapAuthenticator;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -22,6 +24,6 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        Gate::define('admin', fn (Account $account) => $account->is_admin);
     }
 }

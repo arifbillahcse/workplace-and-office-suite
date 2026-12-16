@@ -22,7 +22,10 @@ class CalendarsList extends Command
             return self::FAILURE;
         }
 
-        $this->table(['Name', 'Uri', 'Access', 'Owner'], $sharing->calendarsFor($account));
+        $this->table(['Name', 'Uri', 'Access', 'Owner'], array_map(
+            fn (array $calendar) => [$calendar['name'], $calendar['uri'], $calendar['access'], $calendar['owner']],
+            $sharing->calendarsFor($account),
+        ));
 
         return self::SUCCESS;
     }

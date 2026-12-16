@@ -2,6 +2,7 @@
 
 namespace App\Services\Calendars;
 
+use App\Exceptions\CalendarNotFoundException;
 use App\Models\Account;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -68,7 +69,7 @@ class CalendarSharing
     }
 
     /**
-     * @return array<int, array{name: string, uri: string, access: string, owner: string}>
+     * @return array<int, array{id: array{0: int, 1: int}, name: string, uri: string, access: string, owner: string, color: string, writable: bool}>
      */
     public function calendarsFor(Account $account): array
     {
@@ -79,16 +80,59 @@ class CalendarSharing
             ->where('access', Sharing::ACCESS_SHAREDOWNER)
             ->pluck('principaluri', 'calendarid');
 
-        return array_map(fn (array $calendar) => [
-            'name' => (string) $calendar['{DAV:}displayname'],
-            'uri' => $calendar['uri'],
-            'access' => match ($calendar['share-access']) {
+        return array_map(function (array $calendar) use ($owners, $account) {
+            $access = match ($calendar['share-access']) {
                 Sharing::ACCESS_READ => 'read',
                 Sharing::ACCESS_READWRITE => 'readwrite',
                 default => 'owner',
-            },
-            'owner' => Str::after($owners[$calendar['id'][0]] ?? $account->principalUri(), 'principals/'),
-        ], $calendars);
+            };
+
+            return [
+                'id' => $calendar['id'],
+                'name' => (string) $calendar['{DAV:}displayname'],
+                'uri' => $calendar['uri'],
+                'access' => $access,
+                'owner' => Str::after($owners[$calendar['id'][0]] ?? $account->principalUri(), 'principals/'),
+                'color' => $calendar['{http://apple.com/ns/ical/}calendar-color'] ?: '#2563eb',
+                'writable' => $access !== 'read',
+            ];
+        }, $calendars);
+    }
+
+    /**
+     * Who a calendar is shared with.
+     *
+     * @return array<int, array{email: string, access: string}>
+     */
+    public function sharees(string $ownerPrincipal, string $calendarUri): array
+    {
+        $calendar = $this->ownedCalendar($ownerPrincipal, $calendarUri);
+
+        return collect($this->backend()->getInvites($calendar['id']))
+            ->filter(fn (Sharee $sharee) => in_array($sharee->access, [Sharing::ACCESS_READ, Sharing::ACCESS_READWRITE], true))
+            ->map(fn (Sharee $sharee) => [
+                'email' => Str::after($sharee->href, 'mailto:'),
+                'access' => $sharee->access === Sharing::ACCESS_READWRITE ? 'readwrite' : 'read',
+            ])
+            ->sortBy('email')
+            ->values()
+            ->all();
+    }
+
+    /**
+     * @return array<int, array{name: string, uri: string, members: array<int, array{email: string, access: string}>}>
+     */
+    public function teamCalendars(): array
+    {
+        return collect($this->backend()->getCalendarsForUser(self::TeamPrincipalUri))
+            ->map(fn (array $calendar) => [
+                'name' => (string) $calendar['{DAV:}displayname'],
+                'uri' => $calendar['uri'],
+                'members' => $this->sharees(self::TeamPrincipalUri, $calendar['uri']),
+            ])
+            ->sortBy('name')
+            ->values()
+            ->all();
     }
 
     /**
@@ -99,7 +143,7 @@ class CalendarSharing
         $calendar = $this->findCalendar($principal, $uri);
 
         if (! $calendar || ! in_array($calendar['share-access'] ?? Sharing::ACCESS_SHAREDOWNER, [Sharing::ACCESS_NOTSHARED, Sharing::ACCESS_SHAREDOWNER], true)) {
-            throw new InvalidArgumentException("Calendar '{$uri}' not found for ".Str::after($principal, 'principals/'));
+            throw new CalendarNotFoundException("Calendar '{$uri}' not found for ".Str::after($principal, 'principals/'));
         }
 
         return $calendar;

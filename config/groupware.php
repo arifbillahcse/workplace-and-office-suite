@@ -22,6 +22,9 @@ return [
     // Failed logins per user+IP before a 15 minute lockout.
     'max_failed_logins' => env('GROUPWARE_MAX_FAILED_LOGINS', 10),
 
+    // Timezone for the web calendar and events created on the web (e.g. Asia/Dhaka).
+    'timezone' => env('GROUPWARE_TIMEZONE', 'UTC'),
+
     // Shown as the organisation on directory contacts.
     'company_name' => env('GROUPWARE_COMPANY_NAME', env('APP_NAME', 'Company')),
 

@@ -2,7 +2,7 @@
 
 namespace App\Console\Commands;
 
-use App\Dav\Provisioner;
+use App\Services\Accounts\AccountImporter;
 use Illuminate\Console\Command;
 
 class AccountsImport extends Command
@@ -11,7 +11,7 @@ class AccountsImport extends Command
 
     protected $description = 'Create accounts with a default calendar and address book for each mailbox';
 
-    public function handle(Provisioner $provisioner): int
+    public function handle(AccountImporter $importer): int
     {
         $file = $this->argument('file');
 
@@ -21,39 +21,13 @@ class AccountsImport extends Command
             return self::FAILURE;
         }
 
-        $handle = fopen($file, 'r');
-        $created = $skipped = 0;
+        $result = $importer->import($file);
 
-        while (($row = fgetcsv($handle, escape: '')) !== false) {
-            $email = strtolower(trim((string) ($row[0] ?? '')));
-
-            if (! filter_var($email, FILTER_VALIDATE_EMAIL)) {
-                if ($email !== '' && $email !== 'email') {
-                    $this->warn("Skipped invalid line: {$email}");
-                }
-                $skipped++;
-
-                continue;
-            }
-
-            $account = $provisioner->ensure($email, trim((string) ($row[1] ?? '')) ?: null);
-            $wasCreated = $account->wasRecentlyCreated;
-
-            $details = array_filter([
-                'department' => trim((string) ($row[2] ?? '')),
-                'job_title' => trim((string) ($row[3] ?? '')),
-                'phone' => trim((string) ($row[4] ?? '')),
-            ]);
-
-            if ($details) {
-                $account->update($details);
-            }
-
-            $wasCreated ? $created++ : $skipped++;
+        foreach ($result['invalid'] as $line) {
+            $this->warn("Skipped invalid line: {$line}");
         }
 
-        fclose($handle);
-        $this->info("Created {$created} account(s), skipped {$skipped}.");
+        $this->info("Created {$result['created']} account(s), skipped {$result['skipped']}.");
 
         return self::SUCCESS;
     }

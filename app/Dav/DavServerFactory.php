@@ -2,8 +2,8 @@
 
 namespace App\Dav;
 
+use App\Services\Auth\MailboxAuthenticator;
 use App\Services\Directory\DirectorySync;
-use App\Services\Imap\ImapAuthenticator;
 use Illuminate\Support\Facades\DB;
 use Sabre\CalDAV;
 use Sabre\CardDAV;
@@ -29,7 +29,7 @@ class DavServerFactory
         ]);
         $server->setBaseUri('/dav/');
 
-        $server->addPlugin(new DAV\Auth\Plugin(new ImapAuthBackend(app(ImapAuthenticator::class), new Provisioner)));
+        $server->addPlugin(new DAV\Auth\Plugin(new ImapAuthBackend(app(MailboxAuthenticator::class))));
         $acl = new DAVACL\Plugin;
         $acl->hideNodesFromListings = true;
         $server->addPlugin($acl);
