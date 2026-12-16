@@ -20,7 +20,7 @@
             <div @class(['day', 'other' => ! $day->isSameMonth($month), 'today' => $day->isToday()])>
                 <span class="num">{{ $day->day }}</span>
                 @foreach ($byDay[$day->toDateString()] ?? [] as $event)
-                    <span @class(['event', 'allday' => $event['all_day']])
+                    <span @class(['event', 'allday' => $event['all_day'], 'cancelled' => $event['cancelled']])
                           style="border-color: {{ $event['color'] }};{{ $event['all_day'] ? ' background: '.$event['color'].';' : '' }}"
                           title="{{ $event['title'] }}{{ $event['location'] ? ' · '.$event['location'] : '' }} ({{ $event['calendar_name'] }})">
                         @unless ($event['all_day']){{ $event['start']->format('H:i') }} @endunless{{ $event['title'] }}
@@ -39,40 +39,7 @@
             @else
                 <form method="POST" action="{{ route('calendar.events.store') }}">
                     @csrf
-                    <div class="field">
-                        <label for="title">Title</label>
-                        <input id="title" type="text" name="title" value="{{ old('title') }}" required maxlength="255">
-                    </div>
-                    <div class="row field">
-                        <div>
-                            <label for="calendar">Calendar</label>
-                            <select id="calendar" name="calendar">
-                                @foreach ($writable as $calendar)
-                                    <option value="{{ $calendar['uri'] }}" @selected(old('calendar') === $calendar['uri'])>{{ $calendar['name'] }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div>
-                            <label for="date">Date</label>
-                            <input id="date" type="date" name="date" value="{{ old('date', now(config('groupware.timezone'))->toDateString()) }}" required>
-                        </div>
-                    </div>
-                    <div class="row field">
-                        <div><label for="start_time">Start</label><input id="start_time" type="time" name="start_time" value="{{ old('start_time', '09:00') }}"></div>
-                        <div><label for="end_time">End</label><input id="end_time" type="time" name="end_time" value="{{ old('end_time', '10:00') }}"></div>
-                        <div class="shrink">
-                            <input type="hidden" name="all_day" value="0">
-                            <label class="check"><input type="checkbox" name="all_day" value="1" @checked(old('all_day'))> All day</label>
-                        </div>
-                    </div>
-                    <div class="field">
-                        <label for="location">Location</label>
-                        <input id="location" type="text" name="location" value="{{ old('location') }}" maxlength="255">
-                    </div>
-                    <div class="field">
-                        <label for="description">Notes</label>
-                        <textarea id="description" name="description" maxlength="5000">{{ old('description') }}</textarea>
-                    </div>
+                    <x-event-fields :calendars="$writable" :reminders="$reminders" />
                     <button class="btn" type="submit">Add event</button>
                 </form>
             @endif
@@ -85,11 +52,17 @@
                 <div style="display: flex; gap: .5rem; align-items: baseline; padding: .35rem 0; border-bottom: 1px solid var(--line)">
                     <span class="dot" style="background: {{ $event['color'] }}"></span>
                     <span style="flex: 1">
-                        <strong>{{ $event['title'] }}</strong><br>
-                        <span class="muted">{{ $event['start']->format('D j M') }}{{ $event['all_day'] ? ' · all day' : ' · '.$event['start']->format('H:i').'–'.$event['end']->format('H:i') }}{{ $event['location'] ? ' · '.$event['location'] : '' }}{{ $event['recurring'] ? ' · repeats' : '' }}</span>
+                        <strong @class(['cancelled' => $event['cancelled']])>{{ $event['title'] }}</strong>@if ($event['cancelled']) <span class="badge off">Cancelled</span>@endif<br>
+                        <span class="muted">{{ $event['start']->format('D j M') }}{{ $event['all_day'] ? ' · all day' : ' · '.$event['start']->format('H:i').'–'.$event['end']->format('H:i') }}{{ $event['location'] ? ' · '.$event['location'] : '' }}{{ $event['recurring'] ? ' · repeats' : '' }}{{ $event['attendee_count'] && ! $event['is_invitation'] ? ' · '.($event['attendee_count'] - 1).' invited' : '' }}{{ $event['is_invitation'] ? ' · from '.$event['organizer'] : '' }}</span>
                     </span>
-                    @if ($event['writable'] && ! $event['recurring'])
-                        <form method="POST" action="{{ route('calendar.events.destroy') }}" onsubmit="return confirm('Delete this event?')">
+                    @if ($event['is_invitation'] && ! $event['cancelled'])
+                        <span @class(['badge', 'ok' => $event['my_status'] === 'ACCEPTED', 'off' => $event['my_status'] === 'DECLINED'])>{{ ['NEEDS-ACTION' => 'Invited', 'ACCEPTED' => 'Going', 'DECLINED' => 'Declined', 'TENTATIVE' => 'Maybe'][$event['my_status']] ?? $event['my_status'] }}</span>
+                        <a class="btn secondary small" href="{{ route('calendar.events.edit', [$event['calendar_uri'], $event['object_uri']]) }}">Respond</a>
+                    @elseif ($event['writable'])
+                        <a class="btn secondary small" href="{{ route('calendar.events.edit', [$event['calendar_uri'], $event['object_uri']]) }}">Edit</a>
+                    @endif
+                    @if ($event['writable'])
+                        <form method="POST" action="{{ route('calendar.events.destroy') }}" onsubmit="return confirm({{ Js::from($event['recurring'] ? 'Delete ALL occurrences of this repeating event?' : ($event['is_invitation'] ? 'Remove this event and decline the invitation?' : ($event['attendee_count'] ? 'Delete this event and send a cancellation to everyone invited?' : 'Delete this event?'))) }})">
                             @csrf
                             @method('DELETE')
                             <input type="hidden" name="calendar" value="{{ $event['calendar_uri'] }}">
@@ -104,4 +77,9 @@
             @endforelse
         </div>
     </div>
+    <datalist id="invitees">
+        @foreach ($colleagues as $colleague)
+            <option value="{{ $colleague->email }}">{{ $colleague->display_name }}</option>
+        @endforeach
+    </datalist>
 </x-layouts.app>

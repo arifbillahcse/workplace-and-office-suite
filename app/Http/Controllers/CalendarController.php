@@ -3,10 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreEventRequest;
+use App\Models\Account;
 use App\Services\Calendars\CalendarEvents;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class CalendarController extends Controller
@@ -36,6 +39,8 @@ class CalendarController extends Controller
             'gridEnd' => $gridEnd,
             'byDay' => $byDay,
             'calendars' => $events->calendars($request->user()),
+            'reminders' => StoreEventRequest::Reminders,
+            'colleagues' => $this->colleagues(),
         ]);
     }
 
@@ -44,7 +49,34 @@ class CalendarController extends Controller
         $events->create($request->user(), $request->validated('calendar'), $request->validated());
 
         return redirect()->route('calendar.index', ['month' => substr($request->validated('date'), 0, 7)])
-            ->with('status', 'Event added.');
+            ->with('status', $request->validated('attendees') ? 'Event added and invitations sent.' : 'Event added.');
+    }
+
+    public function edit(Request $request, string $calendar, string $object, CalendarEvents $events): View
+    {
+        return view('calendar.edit', [
+            'event' => $events->find($request->user(), $calendar, $object),
+            'reminders' => StoreEventRequest::Reminders,
+            'colleagues' => $this->colleagues(),
+            'statuses' => ['ACCEPTED' => 'Going', 'TENTATIVE' => 'Maybe', 'DECLINED' => 'Not going'],
+        ]);
+    }
+
+    public function update(StoreEventRequest $request, string $calendar, string $object, CalendarEvents $events): RedirectResponse
+    {
+        $events->update($request->user(), $calendar, $object, $request->validated());
+
+        return redirect()->route('calendar.index', ['month' => substr($request->validated('date'), 0, 7)])
+            ->with('status', 'Event updated.');
+    }
+
+    public function respond(Request $request, string $calendar, string $object, CalendarEvents $events): RedirectResponse
+    {
+        $validated = $request->validate(['status' => ['required', Rule::in(CalendarEvents::Statuses)]]);
+
+        $events->respond($request->user(), $calendar, $object, $validated['status']);
+
+        return back()->with('status', 'Reply sent to the organizer.');
     }
 
     public function destroy(Request $request, CalendarEvents $events): RedirectResponse
@@ -58,5 +90,15 @@ class CalendarController extends Controller
         $events->delete($request->user(), $validated['calendar'], $validated['object']);
 
         return redirect()->route('calendar.index', ['month' => $validated['month'] ?? null])->with('status', 'Event deleted.');
+    }
+
+    /**
+     * Colleagues offered as suggestions in the "Invite people" field.
+     *
+     * @return Collection<int, Account>
+     */
+    private function colleagues(): Collection
+    {
+        return Account::where('is_active', true)->orderBy('display_name')->get(['email', 'display_name']);
     }
 }

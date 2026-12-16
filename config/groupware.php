@@ -25,6 +25,15 @@ return [
     // Timezone for the web calendar and events created on the web (e.g. Asia/Dhaka).
     'timezone' => env('GROUPWARE_TIMEZONE', 'UTC'),
 
+    // Meeting invitations to people outside this server are emailed (iMIP).
+    'invitations' => [
+        'email_enabled' => env('GROUPWARE_INVITE_EMAILS', true),
+        'from_address' => env('GROUPWARE_INVITE_FROM', env('MAIL_FROM_ADDRESS', 'calendar@example.com')),
+    ],
+
+    // Largest .ics / .vcf upload for import, in kilobytes.
+    'import_max_kb' => env('GROUPWARE_IMPORT_MAX_KB', 10240),
+
     // Shown as the organisation on directory contacts.
     'company_name' => env('GROUPWARE_COMPANY_NAME', env('APP_NAME', 'Company')),
 

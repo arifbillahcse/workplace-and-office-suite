@@ -75,3 +75,4 @@ code { background: #f3f4f6; padding: .1rem .35rem; border-radius: 4px; font-size
 .dot { display: inline-block; width: 10px; height: 10px; border-radius: 999px; margin-right: .3rem; }
 details summary { cursor: pointer; }
 @media (max-width: 700px) { .day { min-height: 70px; } .event { font-size: .7em; } }
+.cancelled { text-decoration: line-through; opacity: .6; }

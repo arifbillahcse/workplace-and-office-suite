@@ -14,7 +14,7 @@ password. Mail itself stays on cPanel and is never touched by this app.
 | 1 | Core sync engine for all users | Built ([docs/PHASE-1.md](docs/PHASE-1.md)) |
 | 2 | Shared company address book and shared calendars | Built ([docs/PHASE-2.md](docs/PHASE-2.md)) |
 | 3 | Web interface and admin panel | Built ([docs/PHASE-3.md](docs/PHASE-3.md)) |
-| 4 | Invitations, reminders, import/export | Planned |
+| 4 | Invitations, reminders, import/export | Built ([docs/PHASE-4.md](docs/PHASE-4.md)) |
 | 5 | Hardening, load test, backups, rollout | Planned |
 
 ## Requirements

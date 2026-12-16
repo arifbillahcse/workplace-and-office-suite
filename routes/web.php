@@ -9,6 +9,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DirectoryController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SharingController;
+use App\Http\Controllers\TransferController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
@@ -24,12 +25,22 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/calendar', [CalendarController::class, 'index'])->name('calendar.index');
     Route::post('/calendar/events', [CalendarController::class, 'store'])->name('calendar.events.store');
     Route::delete('/calendar/events', [CalendarController::class, 'destroy'])->name('calendar.events.destroy');
+    Route::get('/calendar/{calendar}/events/{object}/edit', [CalendarController::class, 'edit'])->name('calendar.events.edit');
+    Route::put('/calendar/{calendar}/events/{object}', [CalendarController::class, 'update'])->name('calendar.events.update');
+    Route::post('/calendar/{calendar}/events/{object}/respond', [CalendarController::class, 'respond'])->name('calendar.events.respond');
 
     Route::get('/sharing', [SharingController::class, 'index'])->name('sharing.index');
     Route::post('/sharing', [SharingController::class, 'store'])->name('sharing.store');
     Route::delete('/sharing', [SharingController::class, 'destroy'])->name('sharing.destroy');
 
     Route::get('/directory', DirectoryController::class)->name('directory');
+
+    Route::get('/transfer', [TransferController::class, 'index'])->name('transfer.index');
+    Route::get('/transfer/calendars/{calendar}.ics', [TransferController::class, 'exportCalendar'])->name('transfer.calendar.export');
+    Route::post('/transfer/calendars', [TransferController::class, 'importCalendar'])->name('transfer.calendar.import');
+    Route::get('/transfer/contacts.vcf', [TransferController::class, 'exportContacts'])->name('transfer.contacts.export');
+    Route::get('/transfer/directory.vcf', [TransferController::class, 'exportDirectory'])->name('transfer.directory.export');
+    Route::post('/transfer/contacts', [TransferController::class, 'importContacts'])->name('transfer.contacts.import');
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');

@@ -16,6 +16,7 @@
                 <a href="{{ route('calendar.index') }}" @class(['active' => request()->routeIs('calendar.*')])>Calendar</a>
                 <a href="{{ route('sharing.index') }}" @class(['active' => request()->routeIs('sharing.*')])>Sharing</a>
                 <a href="{{ route('directory') }}" @class(['active' => request()->routeIs('directory')])>Directory</a>
+                <a href="{{ route('transfer.index') }}" @class(['active' => request()->routeIs('transfer.*')])>Import / export</a>
                 <a href="{{ route('profile.edit') }}" @class(['active' => request()->routeIs('profile.*')])>Profile</a>
                 @can('admin')
                     <a class="admin" href="{{ route('admin.accounts.index') }}" @class(['active' => request()->routeIs('admin.accounts.*')])>Accounts</a>
