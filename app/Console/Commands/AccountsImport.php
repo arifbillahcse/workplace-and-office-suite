@@ -7,7 +7,7 @@ use Illuminate\Console\Command;
 
 class AccountsImport extends Command
 {
-    protected $signature = 'groupware:accounts:import {file : CSV with "email" or "email,display name" per line}';
+    protected $signature = 'groupware:accounts:import {file : CSV columns: email[,name,department,title,phone]}';
 
     protected $description = 'Create accounts with a default calendar and address book for each mailbox';
 
@@ -37,7 +37,19 @@ class AccountsImport extends Command
             }
 
             $account = $provisioner->ensure($email, trim((string) ($row[1] ?? '')) ?: null);
-            $account->wasRecentlyCreated ? $created++ : $skipped++;
+            $wasCreated = $account->wasRecentlyCreated;
+
+            $details = array_filter([
+                'department' => trim((string) ($row[2] ?? '')),
+                'job_title' => trim((string) ($row[3] ?? '')),
+                'phone' => trim((string) ($row[4] ?? '')),
+            ]);
+
+            if ($details) {
+                $account->update($details);
+            }
+
+            $wasCreated ? $created++ : $skipped++;
         }
 
         fclose($handle);

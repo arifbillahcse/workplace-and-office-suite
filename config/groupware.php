@@ -22,6 +22,12 @@ return [
     // Failed logins per user+IP before a 15 minute lockout.
     'max_failed_logins' => env('GROUPWARE_MAX_FAILED_LOGINS', 10),
 
+    // Shown as the organisation on directory contacts.
+    'company_name' => env('GROUPWARE_COMPANY_NAME', env('APP_NAME', 'Company')),
+
+    // Name of the shared company address book in users' apps.
+    'directory_name' => env('GROUPWARE_DIRECTORY_NAME', 'Company Directory'),
+
     // Days to keep the login audit log.
     'auth_log_days' => env('GROUPWARE_AUTH_LOG_DAYS', 90),
 ];

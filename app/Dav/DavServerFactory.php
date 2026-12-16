@@ -2,6 +2,7 @@
 
 namespace App\Dav;
 
+use App\Services\Directory\DirectorySync;
 use App\Services\Imap\ImapAuthenticator;
 use Illuminate\Support\Facades\DB;
 use Sabre\CalDAV;
@@ -24,7 +25,7 @@ class DavServerFactory
         $server = new DAV\Server([
             new CalDAV\Principal\Collection($principals),
             new CalDAV\CalendarRoot($principals, $calendars),
-            new CardDAV\AddressBookRoot($principals, $contacts),
+            new DirectoryAwareAddressBookRoot($principals, $contacts, app(DirectorySync::class)),
         ]);
         $server->setBaseUri('/dav/');
 

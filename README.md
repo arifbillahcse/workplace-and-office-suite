@@ -12,7 +12,7 @@ password. Mail itself stays on cPanel and is never touched by this app.
 |---|---|---|
 | 0 | Proof of concept: IMAP login, one calendar + address book syncing | Built, needs client testing ([docs/PHASE-0.md](docs/PHASE-0.md)) |
 | 1 | Core sync engine for all users | Built ([docs/PHASE-1.md](docs/PHASE-1.md)) |
-| 2 | Shared company address book and shared calendars | Planned |
+| 2 | Shared company address book and shared calendars | Built ([docs/PHASE-2.md](docs/PHASE-2.md)) |
 | 3 | Web interface and admin panel | Planned |
 | 4 | Invitations, reminders, import/export | Planned |
 | 5 | Hardening, load test, backups, rollout | Planned |
