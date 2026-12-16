@@ -29,7 +29,9 @@ class DavServerFactory
         $server->setBaseUri('/dav/');
 
         $server->addPlugin(new DAV\Auth\Plugin(new ImapAuthBackend(app(ImapAuthenticator::class), new Provisioner)));
-        $server->addPlugin(new DAVACL\Plugin);
+        $acl = new DAVACL\Plugin;
+        $acl->hideNodesFromListings = true;
+        $server->addPlugin($acl);
         $server->addPlugin(new CalDAV\Plugin);
         $server->addPlugin(new CalDAV\Schedule\Plugin);
         $server->addPlugin(new CardDAV\Plugin);

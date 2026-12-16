@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Services\Imap\ImapAuthenticator;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -11,7 +12,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        $this->app->bind(\App\Services\Imap\ImapAuthenticator::class, fn () => \App\Services\Imap\ImapAuthenticator::fromConfig());
+        $this->app->bind(ImapAuthenticator::class, fn () => ImapAuthenticator::fromConfig());
     }
 
     /**

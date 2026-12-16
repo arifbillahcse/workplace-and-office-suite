@@ -1,0 +1,2 @@
+# crontab -u www-data -e   (runs the Laravel scheduler: audit log pruning)
+* * * * * cd /var/www/groupware && php artisan schedule:run >> /dev/null 2>&1

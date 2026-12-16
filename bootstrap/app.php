@@ -4,6 +4,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -12,7 +13,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
         then: function () {
             // CalDAV/CardDAV: no session/CSRF middleware, clients use HTTP Basic auth.
-            \Illuminate\Support\Facades\Route::middleware([])->group(base_path('routes/dav.php'));
+            Route::middleware([])->group(base_path('routes/dav.php'));
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {

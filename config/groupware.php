@@ -12,6 +12,16 @@ return [
     // Only these mail domains may log in (comma separated). Empty = any.
     'allowed_domains' => array_filter(array_map('trim', explode(',', env('GROUPWARE_ALLOWED_DOMAINS', '')))),
 
+    // Only accounts created beforehand (groupware:accounts:import) may log in.
+    // When false, any valid mailbox in an allowed domain is created on first login.
+    'require_existing_account' => env('GROUPWARE_REQUIRE_EXISTING_ACCOUNT', false),
+
     // Cache successful logins so 200+ syncing devices don't hammer IMAP.
     'auth_cache_seconds' => env('GROUPWARE_AUTH_CACHE', 600),
+
+    // Failed logins per user+IP before a 15 minute lockout.
+    'max_failed_logins' => env('GROUPWARE_MAX_FAILED_LOGINS', 10),
+
+    // Days to keep the login audit log.
+    'auth_log_days' => env('GROUPWARE_AUTH_LOG_DAYS', 90),
 ];

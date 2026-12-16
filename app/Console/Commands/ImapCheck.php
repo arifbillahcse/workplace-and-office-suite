@@ -10,7 +10,7 @@ class ImapCheck extends Command
 {
     protected $signature = 'groupware:imap-check {email}';
 
-    protected $description = 'Phase 0: verify a mailbox login against the cPanel IMAP server (login only, no mail access)';
+    protected $description = 'Verify a mailbox login against the cPanel IMAP server (login only, no mail access)';
 
     public function handle(): int
     {
