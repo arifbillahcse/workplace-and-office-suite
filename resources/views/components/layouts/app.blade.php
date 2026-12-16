@@ -7,42 +7,65 @@
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
     <script src="{{ asset('js/app.js') }}" defer></script>
 </head>
-<body>
+<body @class(['guest' => auth()->guest()])>
 @auth
-    <header class="topbar">
-        <div class="inner">
-            <a class="brand" href="{{ route('dashboard') }}">{{ config('groupware.company_name') }}</a>
+    @php($user = auth()->user())
+    @php($initials = collect(preg_split('/[\s._-]+/', $user->display_name ?: strstr($user->email, '@', true)))->filter()->take(2)->map(fn ($part) => mb_strtoupper(mb_substr($part, 0, 1)))->implode(''))
+    <div class="shell">
+        <aside class="sidebar" id="sidebar">
+            <a class="brand" href="{{ route('dashboard') }}">
+                <span class="brand-mark"><x-icon name="calendar" /></span>
+                <span class="brand-text">{{ config('groupware.company_name') }}<small>Workplace</small></span>
+            </a>
+
             <nav class="nav">
-                <a href="{{ route('dashboard') }}" @class(['active' => request()->routeIs('dashboard')])>Setup</a>
-                <a href="{{ route('calendar.index') }}" @class(['active' => request()->routeIs('calendar.*')])>Calendar</a>
-                <a href="{{ route('sharing.index') }}" @class(['active' => request()->routeIs('sharing.*')])>Sharing</a>
-                <a href="{{ route('directory') }}" @class(['active' => request()->routeIs('directory')])>Directory</a>
-                <a href="{{ route('transfer.index') }}" @class(['active' => request()->routeIs('transfer.*')])>Import / export</a>
-                <a href="{{ route('profile.edit') }}" @class(['active' => request()->routeIs('profile.*')])>Profile</a>
+                <span class="nav-label">Workspace</span>
+                <a href="{{ route('dashboard') }}" @class(['active' => request()->routeIs('dashboard')])><x-icon name="home" /> Setup</a>
+                <a href="{{ route('calendar.index') }}" @class(['active' => request()->routeIs('calendar.*')])><x-icon name="calendar" /> Calendar</a>
+                <a href="{{ route('directory') }}" @class(['active' => request()->routeIs('directory')])><x-icon name="users" /> Directory</a>
+                <a href="{{ route('sharing.index') }}" @class(['active' => request()->routeIs('sharing.*')])><x-icon name="share" /> Sharing</a>
+                <a href="{{ route('transfer.index') }}" @class(['active' => request()->routeIs('transfer.*')])><x-icon name="transfer" /> Import / export</a>
+                <a href="{{ route('profile.edit') }}" @class(['active' => request()->routeIs('profile.*')])><x-icon name="user" /> Profile</a>
+
                 @can('admin')
-                    <a class="admin" href="{{ route('admin.accounts.index') }}" @class(['active' => request()->routeIs('admin.accounts.*')])>Accounts</a>
-                    <a href="{{ route('admin.teams.index') }}" @class(['active' => request()->routeIs('admin.teams.*')])>Team calendars</a>
-                    <a href="{{ route('admin.logs') }}" @class(['active' => request()->routeIs('admin.logs')])>Login log</a>
+                    <span class="nav-label">Administration</span>
+                    <a href="{{ route('admin.accounts.index') }}" @class(['active' => request()->routeIs('admin.accounts.*')])><x-icon name="shield" /> Accounts</a>
+                    <a href="{{ route('admin.teams.index') }}" @class(['active' => request()->routeIs('admin.teams.*')])><x-icon name="team" /> Team calendars</a>
+                    <a href="{{ route('admin.logs') }}" @class(['active' => request()->routeIs('admin.logs')])><x-icon name="log" /> Login log</a>
                 @endcan
             </nav>
-            <div class="user">
-                <span>{{ auth()->user()->email }}</span>
+
+            <div class="sidebar-user">
+                <span class="avatar">{{ $initials }}</span>
+                <span class="who">
+                    <strong>{{ $user->display_name ?: strstr($user->email, '@', true) }}</strong>
+                    <small>{{ $user->email }}</small>
+                </span>
                 <form method="POST" action="{{ route('logout') }}" class="inline">
                     @csrf
-                    <button class="link-button" type="submit">Log out</button>
+                    <button class="icon-button" type="submit" title="Log out" aria-label="Log out"><x-icon name="logout" /></button>
                 </form>
             </div>
+        </aside>
+
+        <div class="content">
+            <header class="mobilebar">
+                <button class="icon-button" type="button" data-toggle="sidebar" aria-label="Menu"><x-icon name="menu" /></button>
+                <span class="brand-text">{{ config('groupware.company_name') }}</span>
+            </header>
+            <main>
+                @if (session('status'))
+                    <div class="alert ok"><x-icon name="check" /> <span>{{ session('status') }}</span></div>
+                @endif
+                @if ($errors->any())
+                    <div class="alert error"><ul>@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>
+                @endif
+                {{ $slot }}
+            </main>
         </div>
-    </header>
-@endauth
-<main>
-    @if (session('status'))
-        <div class="alert ok">{{ session('status') }}</div>
-    @endif
-    @if ($errors->any())
-        <div class="alert error"><ul>@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>
-    @endif
+    </div>
+@else
     {{ $slot }}
-</main>
+@endauth
 </body>
 </html>

@@ -49,8 +49,8 @@ class WebSharingAndDirectoryTest extends TestCase
         Account::factory()->create(['display_name' => 'Hidden Person', 'in_directory' => false]);
 
         $this->actingAs($this->alice)->get(route('directory'))->assertSee('Bob Smith')->assertDontSee('Hidden Person');
-        $this->actingAs($this->alice)->get(route('directory', ['q' => 'manager']))->assertSee('Bob Smith')->assertDontSee('Alice Jones');
-        $this->actingAs($this->alice)->get(route('directory', ['department' => 'Sales']))->assertSee('Bob Smith')->assertDontSee('Alice Jones');
+        $this->assertSame(['Bob Smith'], $this->actingAs($this->alice)->get(route('directory', ['q' => 'manager']))->viewData('people')->pluck('display_name')->all());
+        $this->assertSame(['Bob Smith'], $this->actingAs($this->alice)->get(route('directory', ['department' => 'Sales']))->viewData('people')->pluck('display_name')->all());
     }
 
     public function test_profile_update_reaches_directory_but_not_protected_fields(): void
