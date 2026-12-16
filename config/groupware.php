@@ -52,4 +52,14 @@ return [
 
     // Days to keep the login audit log.
     'auth_log_days' => env('GROUPWARE_AUTH_LOG_DAYS', 90),
+
+    // "Inbox" page: a read-only view of the newest messages in the user's own INBOX.
+    // The login password is kept encrypted in the web session only (never in the database).
+    'inbox' => [
+        'enabled' => env('GROUPWARE_INBOX', true),
+        'limit' => env('GROUPWARE_INBOX_LIMIT', 30),
+        'max_message_mb' => env('GROUPWARE_INBOX_MAX_MESSAGE_MB', 10),
+        // Full webmail for replying; cPanel serves Roundcube on port 2096.
+        'webmail_url' => env('GROUPWARE_WEBMAIL_URL', 'https://'.env('IMAP_HOST', 'mail.example.com').':2096'),
+    ],
 ];

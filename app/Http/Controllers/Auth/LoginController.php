@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\LoginRequest;
 use App\Services\Auth\MailboxAuthenticator;
+use App\Services\Mail\SessionMailCredential;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -31,6 +32,10 @@ class LoginController extends Controller
 
         Auth::login($account);
         $request->session()->regenerate();
+
+        if (config('groupware.inbox.enabled')) {
+            app(SessionMailCredential::class)->store($request->validated('password'));
+        }
 
         return redirect()->intended(route('dashboard'));
     }

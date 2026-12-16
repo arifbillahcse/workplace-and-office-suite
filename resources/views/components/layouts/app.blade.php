@@ -37,6 +37,9 @@
             <nav class="nav">
                 <span class="nav-label">Workspace</span>
                 <a href="{{ route('dashboard') }}" @class(['active' => request()->routeIs('dashboard')])><x-icon name="home" /> Setup</a>
+                @if (config('groupware.inbox.enabled'))
+                    <a href="{{ route('inbox.index') }}" @class(['active' => request()->routeIs('inbox.*')])><x-icon name="mail" /> Inbox</a>
+                @endif
                 <a href="{{ route('calendar.index') }}" @class(['active' => request()->routeIs('calendar.*')])><x-icon name="calendar" /> Calendar</a>
                 <a href="{{ route('directory') }}" @class(['active' => request()->routeIs('directory')])><x-icon name="users" /> Directory</a>
                 <a href="{{ route('sharing.index') }}" @class(['active' => request()->routeIs('sharing.*')])><x-icon name="share" /> Sharing</a>

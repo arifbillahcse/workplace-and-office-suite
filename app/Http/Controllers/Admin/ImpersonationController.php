@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\ImpersonateRequest;
 use App\Models\Account;
 use App\Models\AuthLog;
+use App\Services\Mail\SessionMailCredential;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -25,6 +26,7 @@ class ImpersonationController extends Controller
 
         AuthLog::create(['email' => $target->email, 'ip' => $request->ip(), 'result' => AuthLog::Impersonated, 'actor' => $admin->email]);
 
+        app(SessionMailCredential::class)->stash();
         Auth::login($target);
         $request->session()->regenerate();
         $request->session()->put(self::SessionKey, $admin->id);
@@ -46,6 +48,7 @@ class ImpersonationController extends Controller
 
         Auth::login($admin);
         $request->session()->regenerate();
+        app(SessionMailCredential::class)->restore();
 
         return redirect()->route('admin.accounts.index')->with('status', 'Back to your own account.');
     }

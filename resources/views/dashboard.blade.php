@@ -7,6 +7,14 @@
         <a class="btn" href="{{ route('calendar.index') }}"><x-icon name="calendar" /> Open calendar</a>
     </div>
 
+    @if ($unreadCount !== null)
+        <a class="card inbox-card" href="{{ route('inbox.index') }}">
+            <span class="device-icon"><x-icon name="mail" /></span>
+            <span class="grow"><strong>{{ $unreadCount === 0 ? 'No unread mail' : $unreadCount.' unread '.str('message')->plural($unreadCount) }}</strong><br><span class="muted">in your inbox</span></span>
+            <span class="btn secondary small">Open inbox</span>
+        </a>
+    @endif
+
     <section class="card connect">
         <h2>Your connection details</h2>
         <div class="kv-grid">

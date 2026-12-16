@@ -8,6 +8,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DirectoryController;
+use App\Http\Controllers\InboxController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SharingController;
 use App\Http\Controllers\TransferController;
@@ -36,6 +37,9 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::delete('/sharing', [SharingController::class, 'destroy'])->name('sharing.destroy');
 
     Route::get('/directory', DirectoryController::class)->name('directory');
+
+    Route::get('/inbox', [InboxController::class, 'index'])->name('inbox.index');
+    Route::get('/inbox/{uid}', [InboxController::class, 'show'])->whereNumber('uid')->name('inbox.show');
 
     Route::get('/transfer', [TransferController::class, 'index'])->name('transfer.index');
     Route::get('/transfer/calendars/{calendar}.ics', [TransferController::class, 'exportCalendar'])->name('transfer.calendar.export');

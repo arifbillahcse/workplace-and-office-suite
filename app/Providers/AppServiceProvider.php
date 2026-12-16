@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\ImpersonationController;
 use App\Models\Account;
 use App\Services\Directory\DirectorySync;
 use App\Services\Imap\ImapAuthenticator;
+use App\Services\Mail\InboxReader;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -19,6 +20,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->bind(ImapAuthenticator::class, fn () => ImapAuthenticator::fromConfig());
         $this->app->scoped(DirectorySync::class);
+        $this->app->bind(InboxReader::class, fn () => InboxReader::fromConfig());
     }
 
     /**
