@@ -5,8 +5,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Creates the sabre/dav tables using the schema files shipped with sabre/dav,
- * so the structure always matches the library version in use.
+ * Creates the sabre/dav tables using sabre/dav's own schema files, copied into database/sql/sabre
+ * (Composer's release packages leave out sabre's examples/ folder).
  */
 return new class extends Migration
 {
@@ -24,7 +24,7 @@ return new class extends Migration
             default => throw new RuntimeException("Unsupported driver {$driver}"),
         };
 
-        $dir = base_path('vendor/sabre/dav/examples/sql');
+        $dir = database_path('sql/sabre');
         foreach (['principals', 'calendars', 'addressbooks', 'locks', 'propertystorage'] as $part) {
             $sql = file_get_contents("{$dir}/{$prefix}.{$part}.sql");
             foreach (array_filter(array_map('trim', explode(';', $sql))) as $statement) {
