@@ -16,6 +16,7 @@
         'phone' => '<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/>',
         'laptop' => '<rect x="4" y="4.5" width="16" height="11" rx="1.5"/><path d="M2 19.5h20"/>',
         'mail' => '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/>',
+        'arrow' => '<path d="M5 12h14M13 6l6 6-6 6"/>',
         'menu' => '<path d="M4 6.5h16M4 12h16M4 17.5h16"/>',
         'lock' => '<rect x="4.5" y="10.5" width="15" height="10.5" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>',
         'sync' => '<path d="M20 11a8 8 0 0 0-14.3-4.8L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.3 4.8L20 16"/><path d="M20 20.5V16h-4.5"/>',

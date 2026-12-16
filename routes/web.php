@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AccountController;
 use App\Http\Controllers\Admin\AuthLogController;
+use App\Http\Controllers\Admin\ImpersonationController;
 use App\Http\Controllers\Admin\TeamCalendarController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\CalendarController;
@@ -19,6 +20,7 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware(['auth', 'active'])->group(function () {
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
+    Route::delete('/impersonate', [ImpersonationController::class, 'destroy'])->name('impersonate.stop');
 
     Route::get('/', DashboardController::class)->name('dashboard');
 
@@ -57,5 +59,7 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::delete('/teams/{team}/members', [TeamCalendarController::class, 'removeMember'])->name('teams.members.destroy');
 
         Route::get('/logs', AuthLogController::class)->name('logs');
+
+        Route::post('/impersonate', [ImpersonationController::class, 'store'])->name('impersonate');
     });
 });

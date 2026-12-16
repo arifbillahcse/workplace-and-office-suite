@@ -18,6 +18,22 @@
                 <span class="brand-text">{{ config('groupware.company_name') }}<small>Workplace</small></span>
             </a>
 
+            @if ($switchableAccounts->isNotEmpty())
+                <form method="POST" action="{{ route('admin.impersonate') }}" class="switcher">
+                    @csrf
+                    <label for="switch-email">Open account</label>
+                    <div class="switcher-row">
+                        <input id="switch-email" type="search" name="email" list="switch-accounts" placeholder="Search mailboxes…" title="{{ $switchableAccounts->count() }} mailboxes" autocomplete="off" required>
+                        <button class="icon-button" type="submit" title="Open" aria-label="Open account"><x-icon name="arrow" /></button>
+                    </div>
+                    <datalist id="switch-accounts">
+                        @foreach ($switchableAccounts as $switchable)
+                            <option value="{{ $switchable->email }}">{{ $switchable->display_name }}</option>
+                        @endforeach
+                    </datalist>
+                </form>
+            @endif
+
             <nav class="nav">
                 <span class="nav-label">Workspace</span>
                 <a href="{{ route('dashboard') }}" @class(['active' => request()->routeIs('dashboard')])><x-icon name="home" /> Setup</a>
@@ -53,6 +69,16 @@
                 <button class="icon-button" type="button" data-toggle="sidebar" aria-label="Menu"><x-icon name="menu" /></button>
                 <span class="brand-text">{{ config('groupware.company_name') }}</span>
             </header>
+            @if ($impersonating)
+                <div class="impersonation-bar">
+                    <span><x-icon name="shield" /> You are viewing the portal as <strong>{{ $user->email }}</strong>. Changes sync to their devices.</span>
+                    <form method="POST" action="{{ route('impersonate.stop') }}" class="inline">
+                        @csrf
+                        @method('DELETE')
+                        <button class="btn small" type="submit">Return to my account</button>
+                    </form>
+                </div>
+            @endif
             <main>
                 @if (session('status'))
                     <div class="alert ok"><x-icon name="check" /> <span>{{ session('status') }}</span></div>

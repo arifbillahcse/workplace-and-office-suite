@@ -22,7 +22,7 @@
             @forelse ($logs as $log)
                 <tr>
                     <td class="muted">{{ $log->created_at->toDateTimeString() }}</td>
-                    <td>{{ $log->email }}</td>
+                    <td>{{ $log->email }}@if ($log->actor)<br><span class="muted">by {{ $log->actor }}</span>@endif</td>
                     <td>{{ $log->ip }}</td>
                     <td><span @class(['badge', 'ok' => $log->result === 'success', 'off' => $log->result !== 'success'])>{{ $log->result }}</span></td>
                 </tr>

@@ -32,7 +32,16 @@
                         @unless ($account->in_directory)<span class="badge off">Hidden</span>@endunless
                     </td>
                     <td class="muted">{{ $account->last_login_at?->diffForHumans() ?? 'Never' }}</td>
-                    <td style="text-align: right"><a class="btn secondary small" href="{{ route('admin.accounts.edit', $account) }}">Edit</a></td>
+                    <td style="text-align: right; white-space: nowrap">
+                        @if ($account->is_active && ! $account->is(auth()->user()))
+                            <form method="POST" action="{{ route('admin.impersonate') }}" class="inline">
+                                @csrf
+                                <input type="hidden" name="email" value="{{ $account->email }}">
+                                <button class="btn secondary small" type="submit">Open</button>
+                            </form>
+                        @endif
+                        <a class="btn secondary small" href="{{ route('admin.accounts.edit', $account) }}">Edit</a>
+                    </td>
                 </tr>
             @empty
                 <tr><td colspan="6" class="muted">No accounts.</td></tr>

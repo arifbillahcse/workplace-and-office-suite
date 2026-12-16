@@ -54,6 +54,18 @@ main > h1 { margin-bottom: 1.25rem; }
 main > h1:has(+ .muted) { margin-bottom: .35rem; }
 main > h1 + .muted { margin-top: 0; margin-bottom: 1.5rem; }
 
+/* ---------- Account switcher ---------- */
+.switcher { margin: 0 .25rem .5rem; padding: .75rem; border-radius: var(--radius-sm); background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .08); }
+.switcher label { color: var(--sidebar-muted); font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; font-weight: 600; margin-bottom: .45rem; }
+.switcher-row { display: flex; gap: .35rem; align-items: center; }
+.switcher input[type=search] { background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .12); color: #fff; padding: .45rem .6rem; font-size: .86rem; }
+.switcher input[type=search]::placeholder { color: #94a3b8; }
+.switcher input[type=search]:focus { border-color: #818cf8; box-shadow: 0 0 0 3px rgba(129, 140, 248, .25); }
+.impersonation-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding: .65rem 2rem; background: #fef3c7; color: #78350f; border-bottom: 1px solid #fde68a; font-size: .9rem; }
+.impersonation-bar span { display: flex; align-items: center; gap: .5rem; }
+.impersonation-bar .btn { background: #78350f; border-color: #78350f; }
+.impersonation-bar .btn:hover { background: #451a03; border-color: #451a03; }
+
 /* ---------- Surfaces ---------- */
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.35rem 1.5rem; margin-bottom: 1rem; box-shadow: var(--shadow); }
 .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 1rem; align-items: start; }

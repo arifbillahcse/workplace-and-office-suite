@@ -17,7 +17,7 @@ class AuthLogController extends Controller
         return view('admin.logs.index', [
             'email' => $email,
             'result' => $result,
-            'results' => [AuthLog::Success, AuthLog::Failed, AuthLog::Disabled, AuthLog::Throttled, AuthLog::Unavailable],
+            'results' => [AuthLog::Success, AuthLog::Failed, AuthLog::Disabled, AuthLog::Throttled, AuthLog::Unavailable, AuthLog::Impersonated],
             'logs' => AuthLog::query()
                 ->when($email !== '', fn ($query) => $query->where('email', 'like', "%{$email}%"))
                 ->when($result !== '', fn ($query) => $query->where('result', $result))
